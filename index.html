@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADRE</title>
+<meta name="description" content="CADRE: Diagnosis-Guided Recovery from Curriculum Stalls in Agentic Robot Reinforcement Learning.">
+<meta property="og:title" content="CADRE: Diagnosis-Guided Recovery from Curriculum Stalls in Agentic Robot Reinforcement Learning">
+<meta property="og:description" content="Fixed physical milestones that locate where robot RL stalls, constrain how rewards are repaired, and verify that the repair worked.">
+<meta property="og:image" content="https://huiyang0613.github.io/CADRE/static/video/cadre_video_v6.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#ffffff; --bg-2:#f5f7fa; --bg-3:#eef2f7;
+  --ink:#0f1a2a; --ink-2:#38465a; --muted:#6b7789; --line:#e3e8ef; --line-2:#d3dae4;
+  --night:#0b1422; --night-2:#132136;
+  --blue:#2f6fb2; --blue-2:#5b9be0; --blue-soft:#e8f0fa;
+  --orange:#c47a2a; --orange-soft:#faf0e3;
+  --purple:#7a55b8; --purple-soft:#f1ebf9;
+  --green:#23875a; --green-soft:#e4f4ec;
+  --red:#c2414b; --red-soft:#fbe9ea;
+  --r:16px; --w:1120px;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --shadow:0 1px 2px rgba(15,26,42,.05),0 8px 28px rgba(15,26,42,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video{display:block;max-width:100%}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+.narrow{max-width:820px;margin-left:auto;margin-right:auto}
+i.v{font-family:var(--serif);font-size:1.08em}
+
+/* ---------- nav ---------- */
+nav.top{position:fixed;inset:0 0 auto 0;z-index:30;transition:background .25s,border-color .25s,box-shadow .25s;border-bottom:1px solid transparent}
+nav.top.solid{background:rgba(255,255,255,.9);backdrop-filter:saturate(1.5) blur(12px);border-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:26px;height:58px}
+nav.top .brand{font-weight:900;letter-spacing:.12em;font-size:15px;color:#fff}
+nav.top.solid .brand{color:var(--ink)}
+nav.top .links{display:flex;gap:22px;margin-left:auto;overflow-x:auto;scrollbar-width:none;font-size:14px;font-weight:500}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{color:rgba(255,255,255,.78);white-space:nowrap}
+nav.top.solid .links a{color:var(--ink-2)}
+nav.top .links a:hover{color:var(--blue-2);text-decoration:none}
+nav.top.solid .links a:hover{color:var(--blue)}
+
+/* ---------- hero ---------- */
+header.hero{position:relative;color:#fff;background:
+  radial-gradient(1100px 520px at 78% -10%,rgba(91,155,224,.28),transparent 60%),
+  radial-gradient(900px 480px at 8% 10%,rgba(122,85,184,.22),transparent 60%),
+  linear-gradient(180deg,var(--night) 0%,var(--night-2) 100%);
+  padding:120px 0 0;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:180px;background:var(--bg)}
+.hero-inner{position:relative;z-index:1;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#a9c8ee;border:1px solid rgba(169,200,238,.3);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.04)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#5fd3a0;box-shadow:0 0 0 4px rgba(95,211,160,.18)}
+.hero h1{margin:22px auto 0;max-width:980px;font-size:clamp(30px,4.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
+.hero h1 .name{background:linear-gradient(92deg,#8ec0ff 0%,#c3a6ff 55%,#7fe0b4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.01em}
+.hero .tag{margin:20px auto 0;max-width:760px;font-family:var(--serif);font-size:clamp(18px,2.1vw,22px);line-height:1.5;color:#cfdbea}
+.authors{margin:28px 0 2px;font-size:16.5px;color:#fff;font-weight:500}
+.affil{color:#93a5bd;font-size:14.5px}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.btn svg{width:17px;height:17px}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn.soon{background:rgba(255,255,255,.06);color:#93a5bd;border:1px dashed rgba(255,255,255,.22);cursor:default}
+.btn.soon:hover{transform:none;box-shadow:none}
+.btn.soon small{font-size:11.5px;font-weight:500;opacity:.9}
+.hero-video{position:relative;z-index:1;margin:48px auto 0;max-width:1000px;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.hero-video video{width:100%;aspect-ratio:16/9}
+
+/* ---------- sections ---------- */
+section{padding:84px 0;scroll-margin-top:50px}
+section.tint{background:var(--bg-2)}
+.kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.kicker .n{font-family:var(--mono);font-weight:500;color:var(--muted)}
+h2{font-size:clamp(26px,3.3vw,38px);line-height:1.15;margin:0 auto 14px;letter-spacing:-.02em;text-align:center;max-width:860px;font-weight:800}
+.lead{color:var(--ink-2);text-align:center;max-width:760px;margin:0 auto 44px;font-size:17.5px}
+p{margin:0 0 14px}
+
+/* ---------- abstract ---------- */
+.abstract{font-family:var(--serif);font-size:20px;line-height:1.7;color:#1f2a3a}
+.abstract p{margin:0}
+.callout{margin:34px auto 0;padding:22px 26px;border-radius:14px;background:linear-gradient(135deg,var(--blue-soft),#f3eefb);border:1px solid #dce6f3;display:flex;gap:16px;align-items:flex-start}
+.callout svg{flex:none;width:26px;height:26px;color:var(--blue);margin-top:2px}
+.callout div{font-size:17px;color:var(--ink)}
+.callout b{font-weight:700}
+
+/* ---------- video tile ---------- */
+.vt{position:relative;border-radius:14px;overflow:hidden;background:#dfe5ec;aspect-ratio:1/1;box-shadow:var(--shadow)}
+.vt video,.vt img{width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px);color:#fff}
+.chip.red{background:rgba(194,65,75,.92)}
+.chip.green{background:rgba(35,135,90,.92)}
+.chip.blue{background:rgba(47,111,178,.92)}
+.chip.orange{background:rgba(196,122,42,.94)}
+.chip.purple{background:rgba(122,85,184,.92)}
+.chip.dark{background:rgba(15,26,42,.72)}
+.chip .pulse{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.vt .corner{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(15,26,42,.62);padding:3px 9px;border-radius:8px;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+
+/* ---------- problem ---------- */
+.stalls{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.stall-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stall-card h4{margin:14px 4px 2px;font-size:17px}
+.stall-card .what{margin:0 4px 12px;color:var(--ink-2);font-size:14.5px;line-height:1.5;min-height:44px}
+.bars{margin:0 4px 4px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:104px 1fr 40px;align-items:center;gap:10px;font-size:12.5px}
+.bar .l{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{height:8px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+.bar .t span{display:block;height:100%;border-radius:99px;background:#9fb4cc;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.bar .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.bar.ok .t span{background:#6e9fd2}
+.bar.blk .l{color:var(--red);font-weight:700}
+.bar.blk .p{color:var(--red)}
+.bar.blk .t{background:repeating-linear-gradient(135deg,var(--red-soft) 0 6px,#f6d6d9 6px 12px)}
+.bars-cap{font-size:12px;color:var(--muted);margin:10px 4px 2px}
+.takeaway{margin:40px auto 0;max-width:820px;text-align:center;font-family:var(--serif);font-size:21px;line-height:1.55;color:var(--ink)}
+.takeaway em{color:var(--red);font-style:italic}
+
+/* ---------- method ---------- */
+.fig{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.fig img{width:100%;height:auto;border-radius:8px;cursor:zoom-in}
+.figcap{color:var(--muted);font-size:14.5px;text-align:center;margin:14px auto 0;max-width:860px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;position:relative}
+.flow .s{position:relative;padding:22px 22px 20px;background:#fff;border:1px solid var(--line);margin-left:-1px}
+.flow .s:first-child{border-radius:16px 0 0 16px;margin-left:0}
+.flow .s:last-child{border-radius:0 16px 16px 0}
+.flow .s .ix{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800;font-size:14px;margin-bottom:12px}
+.flow .s h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.flow .s p{margin:0;font-size:14.5px;color:var(--ink-2);line-height:1.55}
+.flow .s:not(:last-child)::after{content:"";position:absolute;right:-9px;top:34px;width:16px;height:16px;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);z-index:2}
+.c-blue{background:var(--blue-soft);color:var(--blue)} .c-orange{background:var(--orange-soft);color:var(--orange)}
+.c-purple{background:var(--purple-soft);color:var(--purple)} .c-green{background:var(--green-soft);color:var(--green)}
+details.more{margin-top:26px;text-align:center}
+details.more summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--blue);font-size:15px;list-style:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);background:#fff}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{margin-bottom:20px}
+details.more .fig{text-align:left}
+
+/* ---------- cases ---------- */
+.seg{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 34px}
+.seg button{font:600 15px var(--sans);border:1px solid var(--line-2);background:#fff;color:var(--ink-2);padding:10px 18px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:all .15s}
+.seg button .sw{width:10px;height:10px;border-radius:50%}
+.seg button[aria-selected="true"]{color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(15,26,42,.15)}
+.seg button[data-k="A"][aria-selected="true"]{background:var(--blue)}
+.seg button[data-k="B"][aria-selected="true"]{background:var(--orange)}
+.seg button[data-k="C"][aria-selected="true"]{background:var(--purple)}
+.seg button[aria-selected="true"] .sw{background:#fff!important}
+.case[hidden]{display:none}
+.case{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.case-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 20px;margin-bottom:18px}
+.case-head h3{margin:0;font-size:22px;letter-spacing:-.01em}
+.case-head .sub{color:var(--muted);font-size:14.5px}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:24px;font-size:13px}
+.pipe span{padding:4px 10px;border-radius:8px;background:var(--bg-3);color:var(--ink-2);font-weight:500;white-space:nowrap}
+.pipe i{color:#a7b2c1;font-style:normal;font-size:12px}
+.pipe span.hit{color:#fff;font-weight:700}
+.pipe span.done{background:#e3ecf6;color:#3c5c80}
+.trio{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:center}
+.trio .arrow{display:grid;place-items:center;color:#9aa7b8}
+.trio .arrow svg{width:22px;height:22px}
+.trio .cap{margin-top:10px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.trio .cap b{color:var(--ink);display:block;font-size:14.5px}
+.case-body{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.blk-h{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.quote{margin:0 0 20px;padding:14px 18px;border-left:3px solid currentColor;background:var(--bg-2);border-radius:0 10px 10px 0;font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--ink)}
+.quote small{display:block;margin-top:8px;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+.repair{font-size:15px;color:var(--ink-2)}
+.repair .eq{font-family:var(--serif);font-size:18px;color:var(--ink);background:var(--bg-2);border-radius:10px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.trials{display:grid;gap:12px}
+.trial{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.trial.win{border-color:transparent;box-shadow:0 0 0 2px var(--green) inset;background:linear-gradient(0deg,#fff,#fff)}
+.trial .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.trial .top b{font-size:14.5px}
+.trial .top .out{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.trial .out.ok{background:var(--green-soft);color:var(--green)}
+.trial .out.no{background:var(--bg-3);color:var(--muted)}
+.trial .out.bad{background:var(--red-soft);color:var(--red)}
+.trial .meter{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;margin-top:8px}
+.trial .meter .t{height:10px;background:var(--bg-3);border-radius:99px;overflow:hidden;position:relative}
+.trial .meter .t span{display:block;height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.trial .meter .t em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.35}
+.trial .meter .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.trial .note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.after{margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--green-soft);color:#155e3e;font-size:14.5px}
+.after .big{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--green)}
+.footnote{font-size:13px;color:var(--muted);margin-top:18px;text-align:center}
+
+/* ---------- results ---------- */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.gal .g .cap{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding:0 2px}
+.gal .g .cap b{font-size:15px}
+.gal .g .cap span{font-size:13px;color:var(--muted)}
+.gal .g .cap .sr{color:var(--green);font-weight:800;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:56px 0 0}
+.stat{border-radius:16px;padding:20px 20px 18px;background:#fff;border:1px solid var(--line)}
+.stat .v{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat .v small{font-size:18px;color:var(--muted);font-weight:700}
+.stat .l{font-size:14px;color:var(--ink-2);margin-top:6px;line-height:1.45}
+.tabs{display:flex;justify-content:center;gap:4px;margin:56px auto 22px;background:var(--bg-3);padding:5px;border-radius:999px;width:max-content;max-width:100%}
+.tabs button{font:600 14.5px var(--sans);border:0;background:transparent;color:var(--ink-2);padding:8px 20px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.panel[hidden]{display:none}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 16px;text-align:center;white-space:nowrap}
+thead th{font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+thead tr.grp th{font-size:14px;color:var(--ink);padding-bottom:4px;border-bottom:0}
+thead tr.grp th.ours{color:var(--blue)}
+tbody td{border-top:1px solid var(--line)}
+tbody tr:first-child td{border-top:0}
+td:first-child,th:first-child{text-align:left;font-weight:600;color:var(--ink)}
+td.ours{background:#f5f9fe}
+td.best{font-weight:800}
+td.zero{color:#b1bac6}
+.cost{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.cost i{display:block;height:6px;border-radius:99px;background:#c4cfdc}
+td.ours .cost i{background:var(--blue)}
+.tbl-cap{font-size:13.5px;color:var(--muted);margin:12px 4px 0;text-align:center}
+tr.total td{font-weight:800;background:var(--bg-2)}
+
+/* ---------- analysis ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card .d{color:var(--ink-2);font-size:14.5px;margin-bottom:16px}
+.card .tbl{border-radius:12px;box-shadow:none}
+.card td,.card th{padding:10px 12px;font-size:14px}
+
+/* ---------- real ---------- */
+.vt .rate{position:absolute;top:10px;right:10px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(20,24,32,.62);color:#fff;backdrop-filter:blur(6px)}
+.gal{grid-template-columns:repeat(5,1fr)}
+.rcard .cap{margin-top:10px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.rcard .cap b{color:var(--ink);font-size:14.5px}
+.rcard .cap .spd{font-size:12px;color:var(--muted);margin-left:6px}
+.solo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center;max-width:920px;margin:0 auto}
+.solo-side .bar{grid-template-columns:110px 1fr 44px;font-size:14px}
+.solo-side .bars{gap:12px}
+.pair{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;max-width:760px;margin:0 auto 30px}
+.pair-label{max-width:760px;margin:0 auto 10px;font-size:15px;color:var(--ink-2)}.pair-label b{color:var(--ink)}
+.pair .arrow{display:grid;place-items:center;color:#9aa7b8}.pair .arrow svg{width:24px;height:24px}
+@media (max-width:980px){.solo{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.pair .arrow{transform:rotate(90deg);height:36px}}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ph{aspect-ratio:16/9;border-radius:16px;display:grid;place-items:center;text-align:center;color:#8a97a8;border:1.5px dashed var(--line-2);background:
+  radial-gradient(circle at 50% 45%,#fff 0,transparent 70%),repeating-linear-gradient(135deg,#f7f9fb 0 12px,#f1f4f8 12px 24px)}
+.ph svg{width:36px;height:36px;margin:0 auto 8px;opacity:.55}
+.ph b{display:block;color:var(--ink-2);font-size:15px;font-weight:600}
+.ph small{font-size:13px}
+
+/* ---------- bibtex / footer ---------- */
+pre.bib{position:relative;background:var(--night);color:#d7e2f0;border-radius:16px;padding:22px 24px;overflow-x:auto;font:13.5px/1.65 var(--mono);margin:0}
+.copy{position:absolute;top:12px;right:12px;font:600 12.5px var(--sans);background:#22344d;color:#d7e2f0;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+.copy:hover{background:#2c4363}
+footer{padding:40px 0 56px;color:var(--muted);font-size:13.5px;text-align:center}
+
+.lb{position:fixed;inset:0;background:rgba(8,13,22,.9);display:none;align-items:center;justify-content:center;z-index:60;padding:28px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.chip .pulse{animation:none}}
+
+@media (max-width:980px){
+  .stalls{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr;gap:12px}
+  .flow .s,.flow .s:first-child,.flow .s:last-child{border-radius:16px;margin-left:0}
+  .flow .s::after{display:none}
+  .case-body,.two{grid-template-columns:1fr}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .wrap{padding:0 16px}
+  section{padding:60px 0}
+  header.hero{padding-top:96px}
+  .stalls,.flow,.rgrid{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr;gap:6px}
+  .trio .arrow{transform:rotate(90deg);height:28px}
+  .case{padding:18px;border-radius:18px}
+  .gal{gap:12px}
+  .gal .g .cap{flex-direction:column;gap:0}
+  th,td{padding:9px 10px;font-size:13.5px}
+  .fig{padding:8px}
+  .abstract{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">CADRE</a>
+    <div class="links">
+      <a href="#problem">Problem</a>
+      <a href="#method">Method</a>
+      <a href="#recovery">Recovery</a>
+      <a href="#results">Results</a>
+      <a href="#real">Real World</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero" id="top">
+  <div class="wrap hero-inner">
+    <span class="eyebrow"><span class="dot"></span>Agentic robot reinforcement learning</span>
+    <h1><span class="name">CADRE</span>: Diagnosis-Guided Recovery from Curriculum Stalls in Agentic Robot Reinforcement Learning</h1>
+    <p class="tag">When robot RL stalls between skills, CADRE diagnoses the blocked transition, repairs the reward, and verifies recovery against a fixed milestone.</p>
+
+    <div class="authors">Anonymous Authors</div>
+    <div class="affil">Affiliations to be added</div>
+
+    <div class="btns">
+      <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper <small>soon</small></a>
+      <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>arXiv <small>soon</small></a>
+      <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code <small>soon</small></a>
+      <a class="btn ghost" href="#bibtex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>BibTeX</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="hero-video">
+      <video controls preload="metadata" playsinline poster="static/video/cadre_video_v6.jpg">
+        <source src="static/video/cadre_video_v6.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== KEY IDEA ===================== -->
+<section style="padding-top:56px;padding-bottom:8px">
+  <div class="wrap narrow reveal">
+    <div class="callout" style="margin-top:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+      <div><b>Key idea.</b> Fixed physical milestones locate failures, bound interventions and verify recovery.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROBLEM ===================== -->
+<section id="problem" class="tint">
+  <div class="wrap">
+    <div class="kicker"><span class="n">01</span> The problem</div>
+    <h2>Training stalls between skills</h2>
+    <p class="lead">The bottle is grasped and lifted, but never reaches the basket. Task success alone cannot tell where progress breaks down.</p>
+    <div class="solo reveal">
+      <div class="vt"><video muted loop playsinline preload="none" poster="static/video/prob_pick_place.jpg" data-src="static/video/prob_pick_place.mp4"></video><span class="chip red"><span class="pulse"></span>Pick and Place &middot; stalled</span><span class="rate">1&times; playback</span></div>
+      <div class="solo-side">
+        <div class="bars" data-bars='[["Grasped",0.98],["Lifted",0.98],["Over basket",0,1],["Full task",0]]'></div>
+        <p class="bars-cap">Stage attainment at the stalled checkpoint (50 validation episodes).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== METHOD ===================== -->
+<section id="method">
+  <div class="wrap">
+    <div class="kicker"><span class="n">02</span> Method</div>
+    <h2>Milestones that stay fixed while rewards are repaired</h2>
+    <p class="lead">Each stage pairs a fixed target with an editable reward potential. Recovery may change the reward, never the target.</p>
+    <div class="fig reveal"><img src="static/img/CADRE_Method_Overview_RL_Recovery.jpg" alt="CADRE method overview" loading="lazy"></div>
+    <div class="flow reveal">
+      <div class="s"><span class="ix c-blue">1</span><h4>Build the curriculum</h4><p>An agent writes physical milestones and reward programs; a validator checks every stage.</p></div>
+      <div class="s"><span class="ix c-orange">2</span><h4>Train stage by stage</h4><p>Each promotion saves a stage-entry anchor. A stall is first retried with new seeds.</p></div>
+      <div class="s"><span class="ix c-purple">3</span><h4>Diagnose and repair</h4><p>Diagnosis finds the blocked event; revision and redesign propose new rewards.</p></div>
+      <div class="s"><span class="ix c-green">4</span><h4>Select and resume</h4><p>The first candidate to reach the fixed target is adopted, and training resumes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RECOVERY ===================== -->
+<section id="recovery" class="tint">
+  <div class="wrap">
+    <div class="kicker"><span class="n">03</span> Recovery</div>
+    <h2>From stall to task success</h2>
+    <p class="lead">Each run stalls at a different milestone; after recovery the policy completes the task.</p>
+    <div class="pair-label"><b>Pick and Place</b> &middot; blocked at carrying the bottle over the basket</div>
+    <div class="pair reveal">
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/rec_pick_place_stalled.jpg" data-src="static/video/rec_pick_place_stalled.mp4"></video><span class="chip red">Stalled</span><span class="rate">1&times; playback</span></div></div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_pick_place.jpg?v=2" data-src="static/video/res_isaac_pick_place.mp4?v=2"></video><span class="chip green">Recovered</span><span class="rate">1&times; playback</span></div></div>
+    </div>
+    <div class="pair-label"><b>Stack Two Cubes</b> &middot; blocked at moving the red cube above the blue one</div>
+    <div class="pair reveal">
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/rec_stack_stalled.jpg" data-src="static/video/rec_stack_stalled.mp4"></video><span class="chip red">Stalled</span><span class="rate">1&times; playback</span></div></div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_stack.jpg?v=2" data-src="static/video/res_isaac_stack.mp4?v=2"></video><span class="chip green">Recovered</span><span class="rate">2&times; slow motion</span></div></div>
+    </div>
+    <div class="pair-label"><b>Insert-Microwave</b> &middot; blocked at closing the door</div>
+    <div class="pair reveal">
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/rec_microwave_stalled.jpg" data-src="static/video/rec_microwave_stalled.mp4"></video><span class="chip red">Stalled</span><span class="rate">1&times; playback</span></div></div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div><div class="vt"><video muted loop playsinline preload="none" poster="static/video/rec_microwave_success.jpg" data-src="static/video/rec_microwave_success.mp4"></video><span class="chip green">Recovered</span><span class="rate">2&times; slow motion</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULTS ===================== -->
+<section id="results">
+  <div class="wrap">
+    <div class="kicker"><span class="n">04</span> Results</div>
+    <h2>Completing the full task across two simulators</h2>
+    <p class="lead">Success over 4,096 held-out initial states, averaged over three runs.</p>
+
+    <div class="gal reveal">
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_close_drawer.jpg?v=2" data-src="static/video/res_isaac_close_drawer.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">1× playback</span></div><div class="cap"><b>Close Drawer</b><span class="sr">100.0%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_open_drawer.jpg?v=2" data-src="static/video/res_isaac_open_drawer.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">4× slow motion</span></div><div class="cap"><b>Open Drawer</b><span class="sr">100.0%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_pick_place.jpg?v=2" data-src="static/video/res_isaac_pick_place.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">1× playback</span></div><div class="cap"><b>Pick and Place</b><span class="sr">98.4%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_stack.jpg?v=2" data-src="static/video/res_isaac_stack.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">2× slow motion</span></div><div class="cap"><b>Stack Two Cubes</b><span class="sr">92.0%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_insert_drawer.jpg?v=2" data-src="static/video/res_isaac_insert_drawer.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">1× playback</span></div><div class="cap"><b>Insert-Drawer</b><span class="sr">98.1%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_isaac_insert_microwave.jpg?v=2" data-src="static/video/res_isaac_insert_microwave.mp4?v=2"></video><span class="chip dark">Isaac Lab</span><span class="rate">2× slow motion</span></div><div class="cap"><b>Insert-Microwave</b><span class="sr">97.6%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_ms_open_drawer.jpg?v=2" data-src="static/video/res_ms_open_drawer.mp4?v=2"></video><span class="chip dark">ManiSkill</span><span class="rate">3× slow motion</span></div><div class="cap"><b>Open Drawer</b><span class="sr">100.0%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_ms_poke.jpg?v=2" data-src="static/video/res_ms_poke.mp4?v=2"></video><span class="chip dark">ManiSkill</span><span class="rate">3× slow motion</span></div><div class="cap"><b>Poke Cube Push</b><span class="sr">98.7%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_ms_place_cube.jpg?v=2" data-src="static/video/res_ms_place_cube.mp4?v=2"></video><span class="chip dark">ManiSkill</span><span class="rate">3× slow motion</span></div><div class="cap"><b>Place Cube</b><span class="sr">100.0%</span></div></div>
+      <div class="g"><div class="vt"><video muted loop playsinline preload="none" poster="static/video/res_ms_stack_cube.jpg?v=2" data-src="static/video/res_ms_stack_cube.mp4?v=2"></video><span class="chip dark">ManiSkill</span><span class="rate">3× slow motion</span></div><div class="cap"><b>Stack Cube</b><span class="sr">95.1%</span></div></div>
+    </div>
+
+
+    <div class="stats reveal">
+      <div class="stat"><div class="v" style="color:var(--blue)">11<small>/11</small></div><div class="l">tasks completed by CADRE, all with success &ge; 92%</div></div>
+      <div class="stat"><div class="v">4</div><div class="l">composed tasks where both baselines report 0% success</div></div>
+      <div class="stat"><div class="v" style="color:var(--green)">11<small>/11</small></div><div class="l">tasks where CADRE uses the fewest training steps</div></div>
+      <div class="stat"><div class="v">12<small>/12</small></div><div class="l">stalls on Isaac Lab recovered against an unchanged target</div></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="isaac">Isaac Lab</button>
+      <button role="tab" aria-selected="false" data-tab="maniskill">ManiSkill</button>
+    </div>
+
+    <div class="panel" id="panel-isaac">
+      <div class="tbl"><table>
+        <thead>
+          <tr class="grp"><th></th><th colspan="2">CurricuLLM</th><th colspan="2">HARBOR</th><th colspan="2" class="ours">CADRE (ours)</th></tr>
+          <tr><th>Task</th><th>SR (%)</th><th>Steps (M)</th><th>SR (%)</th><th>Steps (M)</th><th>SR (%)</th><th>Steps (M)</th></tr>
+        </thead>
+        <tbody data-max="600">
+          <tr><td>Close Drawer</td><td class="best">100.0</td><td data-c="24"></td><td>99.8</td><td data-c="110"></td><td class="ours best">100.0</td><td class="ours" data-c="14"></td></tr>
+          <tr><td>Open Drawer</td><td>99.6</td><td data-c="52"></td><td class="best">100.0</td><td data-c="130"></td><td class="ours best">100.0</td><td class="ours" data-c="44"></td></tr>
+          <tr><td>Pick and Place</td><td class="zero">0.0</td><td data-c="500"></td><td class="best">99.8</td><td data-c="418"></td><td class="ours">98.4</td><td class="ours" data-c="393"></td></tr>
+          <tr><td>Stack Two Cubes</td><td class="zero">0.0</td><td data-c="500"></td><td class="zero">0.0</td><td data-c="500"></td><td class="ours best">92.0</td><td class="ours" data-c="304"></td></tr>
+          <tr><td>Insert-Drawer</td><td class="zero">0.0</td><td data-c="600"></td><td class="zero">0.0</td><td data-c="600"></td><td class="ours best">98.1</td><td class="ours" data-c="152"></td></tr>
+          <tr><td>Insert-Microwave</td><td class="zero">0.0</td><td data-c="600"></td><td class="zero">0.0</td><td data-c="600"></td><td class="ours best">97.6</td><td class="ours" data-c="122"></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel" id="panel-maniskill" hidden>
+      <div class="tbl"><table>
+        <thead>
+          <tr class="grp"><th></th><th colspan="2">CurricuLLM</th><th colspan="2">HARBOR</th><th colspan="2" class="ours">CADRE (ours)</th></tr>
+          <tr><th>Task</th><th>SR (%)</th><th>Steps (M)</th><th>SR (%)</th><th>Steps (M)</th><th>SR (%)</th><th>Steps (M)</th></tr>
+        </thead>
+        <tbody data-max="400">
+          <tr><td>Close Drawer</td><td>99.3</td><td data-c="58"></td><td>98.7</td><td data-c="146"></td><td class="ours best">99.4</td><td class="ours" data-c="23"></td></tr>
+          <tr><td>Open Drawer</td><td>87.6</td><td data-c="76"></td><td class="best">100.0</td><td data-c="143"></td><td class="ours best">100.0</td><td class="ours" data-c="59"></td></tr>
+          <tr><td>Poke Cube Push</td><td class="zero">0.0</td><td data-c="400"></td><td>96.3</td><td data-c="250"></td><td class="ours best">98.7</td><td class="ours" data-c="216"></td></tr>
+          <tr><td>Place Cube</td><td class="zero">0.0</td><td data-c="400"></td><td>99.3</td><td data-c="383"></td><td class="ours best">100.0</td><td class="ours" data-c="196"></td></tr>
+          <tr><td>Stack Cube</td><td class="zero">0.0</td><td data-c="400"></td><td class="zero">0.0</td><td data-c="400"></td><td class="ours best">95.1</td><td class="ours" data-c="293"></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <p class="tbl-cap">Steps include all retries and reward candidates.</p>
+  </div>
+</section>
+
+<!-- ===================== REAL WORLD ===================== -->
+<section id="real">
+  <div class="wrap">
+    <div class="kicker"><span class="n">05</span> Real world</div>
+    <h2>Real-robot deployment</h2>
+    <p class="lead">Simulation-trained policies on a physical robot; object poses from AprilTag calibration.</p>
+    <div class="rgrid">
+      <div class="rcard"><div class="vt" style="aspect-ratio:16/9"><video controls muted loop playsinline preload="metadata" poster="static/video/real_pick_place.jpg"><source src="static/video/real_pick_place.mp4" type="video/mp4"></video></div>
+        <div class="cap"><b>Pick and Place</b> <span class="spd">6× speed</span></div></div>
+      <div class="rcard"><div class="vt" style="aspect-ratio:16/9"><video controls muted loop playsinline preload="metadata" poster="static/video/real_push_cube.jpg"><source src="static/video/real_push_cube.mp4" type="video/mp4"></video></div>
+        <div class="cap"><b>Push Cube</b> <span class="spd">3× speed</span></div></div>
+      <div class="rcard"><div class="vt" style="aspect-ratio:16/9"><video controls muted loop playsinline preload="metadata" poster="static/video/real_stack.jpg"><source src="static/video/real_stack.mp4" type="video/mp4"></video></div>
+        <div class="cap"><b>Stack Two Cubes</b> <span class="spd">2× speed</span></div></div>
+      <div class="rcard"><div class="vt" style="aspect-ratio:16/9"><video controls muted loop playsinline preload="metadata" poster="static/video/real_bottle_upright.jpg"><source src="static/video/real_bottle_upright.mp4" type="video/mp4"></video></div>
+        <div class="cap"><b>Bottle Uprighting</b> <span class="spd">7× speed</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BIBTEX ===================== -->
+<section id="bibtex" class="tint">
+  <div class="wrap narrow">
+    <div class="kicker">Citation</div>
+    <h2>BibTeX</h2>
+<pre class="bib"><button class="copy" type="button">Copy</button><code id="bib">@article{cadre,
+  title   = {{CADRE}: Diagnosis-Guided Recovery from Curriculum Stalls
+             in Agentic Robot Reinforcement Learning},
+  author  = {Anonymous},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer><div class="wrap">CADRE &middot; Curriculum-Aware Diagnosis and Recovery Engine</div></footer>
+
+<div class="lb" id="lb" aria-hidden="true"><img alt=""></div>
+
+<script>
+(function(){
+  // nav background after hero
+  var nav = document.getElementById('nav');
+  function onScroll(){ nav.classList.toggle('solid', window.scrollY > window.innerHeight * 0.55); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // stage bars in the problem section
+  document.querySelectorAll('.bars[data-bars]').forEach(function(el){
+    JSON.parse(el.dataset.bars).forEach(function(b){
+      var row = document.createElement('div');
+      row.className = 'bar ' + (b[2] ? 'blk' : (b[1] > 0.5 ? 'ok' : ''));
+      row.innerHTML = '<span class="l"></span><span class="t"><span data-w="' + b[1] + '"></span></span><span class="p">' + Math.round(b[1]*100) + '%</span>';
+      row.querySelector('.l').textContent = b[0];
+      el.appendChild(row);
+    });
+  });
+
+  // training-cost bars in the result tables
+  document.querySelectorAll('tbody[data-max]').forEach(function(tb){
+    var max = +tb.dataset.max;
+    tb.querySelectorAll('td[data-c]').forEach(function(td){
+      var v = +td.dataset.c;
+      td.innerHTML = '<span class="cost"><i style="width:' + Math.max(4, Math.round(70 * v / max)) + 'px"></i>' + v + '</span>';
+    });
+  });
+
+  // animate widths when visible
+  function grow(scope){ scope.querySelectorAll('[data-w]').forEach(function(s){ s.style.width = (parseFloat(s.dataset.w) * 100) + '%'; }); }
+
+  // reveal on scroll
+  var revealIO = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); grow(e.target); revealIO.unobserve(e.target); } });
+  }, {threshold:0.12}) : null;
+  document.querySelectorAll('.reveal, .case').forEach(function(el){ revealIO ? revealIO.observe(el) : (el.classList.add('in'), grow(el)); });
+
+  // lazy autoplay of looping clips while visible
+  var clips = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
+  var vidIO = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      var v = e.target;
+      if (e.isIntersecting && v.offsetParent !== null){ if (!v.src) v.src = v.dataset.src; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+      else v.pause();
+    });
+  }, {rootMargin:'200px 0px', threshold:0.2}) : null;
+  function watch(){ clips.forEach(function(v){ if (vidIO){ vidIO.unobserve(v); vidIO.observe(v); } else { v.src = v.dataset.src; v.play().catch(function(){}); } }); }
+  watch();
+
+  // case tabs
+  var segs = document.querySelectorAll('.seg button');
+  segs.forEach(function(b){
+    b.addEventListener('click', function(){
+      segs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.case').forEach(function(c){
+        var on = c.id === 'case-' + b.dataset.k;
+        c.hidden = !on;
+        c.querySelectorAll('video').forEach(function(v){ if (on){ try { v.currentTime = 0; } catch(_){} } else v.pause(); });
+        if (on) grow(c);
+      });
+      watch();
+    });
+  });
+
+  // table tabs
+  var tabs = document.querySelectorAll('.tabs button');
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){
+      tabs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('#results .panel').forEach(function(p){ p.hidden = p.id !== 'panel-' + b.dataset.tab; });
+    });
+  });
+
+  // lightbox
+  var lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('.fig img').forEach(function(img){
+    img.addEventListener('click', function(){ lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('on'); });
+  });
+  lb.addEventListener('click', function(){ lb.classList.remove('on'); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.classList.remove('on'); });
+
+  document.querySelectorAll('.btn.soon').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); }); });
+
+  document.querySelector('.copy').addEventListener('click', function(){
+    var btn = this, t = document.getElementById('bib').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500); }, function(){});
+  });
+})();
+</script>
+</body>
+</html>
