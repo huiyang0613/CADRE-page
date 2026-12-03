@@ -64,8 +64,9 @@ header.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:180px;ba
 .hero h1{margin:22px auto 0;max-width:980px;font-size:clamp(30px,4.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
 .hero h1 .name{background:linear-gradient(92deg,#8ec0ff 0%,#c3a6ff 55%,#7fe0b4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.01em}
 .hero .tag{margin:20px auto 0;max-width:760px;font-family:var(--serif);font-size:clamp(18px,2.1vw,22px);line-height:1.5;color:#cfdbea}
-.authors{margin:28px 0 2px;font-size:16.5px;color:#fff;font-weight:500}
-.affil{color:#93a5bd;font-size:14.5px}
+.authors{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px;margin:28px 0 2px;font-size:16.5px;color:#fff;font-weight:500}
+.affil{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;color:#93a5bd;font-size:14.5px}
+.authors span,.affil span{white-space:nowrap}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s}
 .btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -319,8 +320,16 @@ footer{padding:40px 0 56px;color:var(--muted);font-size:13.5px;text-align:center
     <h1><span class="name">CADRE</span>: Diagnosis-Guided Recovery from Curriculum Stalls in Agentic Robot Reinforcement Learning</h1>
     <p class="tag">When robot RL stalls between skills, CADRE diagnoses the blocked transition, repairs the reward, and verifies recovery against a fixed milestone.</p>
 
-    <div class="authors">Anonymous Authors</div>
-    <div class="affil">Affiliations to be added</div>
+    <div class="authors">
+      <span>Hui Yang<sup>1,2</sup></span>
+      <span>Wei Sun<sup>1</sup></span>
+      <span>Licheng Zhong<sup>2</sup></span>
+      <span>Gim Hee Lee<sup>2</sup></span>
+    </div>
+    <div class="affil">
+      <span><sup>1</sup>Hunan University</span>
+      <span><sup>2</sup>National University of Singapore</span>
+    </div>
 
     <div class="btns">
       <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper <small>soon</small></a>
@@ -502,7 +511,7 @@ footer{padding:40px 0 56px;color:var(--muted);font-size:13.5px;text-align:center
 <pre class="bib"><button class="copy" type="button">Copy</button><code id="bib">@article{cadre,
   title   = {{CADRE}: Diagnosis-Guided Recovery from Curriculum Stalls
              in Agentic Robot Reinforcement Learning},
-  author  = {Anonymous},
+  author  = {Yang, Hui and Sun, Wei and Zhong, Licheng and Lee, Gim Hee},
   journal = {arXiv preprint},
   year    = {2026}
 }</code></pre>
